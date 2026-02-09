@@ -1,0 +1,19 @@
+[project]
+name = "py"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.128.0",
+    "numpy>=2.4.2",
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.22",
+    "scikit-learn>=1.8.0",
+    "sentence-transformers>=5.2.2",
+    "torch>=2.10.0",
+    "transformers>=5.0.0",
+    "uvicorn[standard]>=0.40.0",
+    "websockets>=16.0",
+]

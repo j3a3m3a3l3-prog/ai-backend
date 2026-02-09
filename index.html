@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Backend Frontend</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Add Item to Database</h2>
+    <input type="text" id="itemInput" placeholder="Enter item name">
+    <button onclick="addItem()">Add Item</button>
+    <br>
+    <br>
+    <input type="number" id="similarToId" placeholder="Item ID to compare">
+    <button onclick="findSimilar()">Find Similar</button>
+    <div id="similarResults"></div>
+
+    
+
+    <div class="stats">
+        <h3>Total items:<span id="totalCount">0</span></h3>
+    </div>
+    
+    <h3>Items in Database:</h3>
+    <button onclick="toggleItems()">Show/Hide Items</button>
+<div id="itemsContainer" style="display: none;">
+    <ul id="itemsList"></ul>
+</div>
+ <h3>Real-time AI Suggestions:</h3>
+<input type="text" id="liveInput" placeholder="Start typing..." onkeyup="liveSuggest()">
+<div id="suggestions"></div>
+
+<script>
+let ws;
+
+function connectWebSocket() {
+    ws = new WebSocket("ws://localhost:8000/ws-suggest");
+    
+    ws.onopen = function() {
+        console.log("WebSocket connected");
+    };
+    
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        const div = document.getElementById("suggestions");
+        if (data.suggestions && data.suggestions.length > 0) {
+            div.innerHTML = data.suggestions.map(s => `<div>${s}</div>`).join("");
+        } else {
+            div.innerHTML = "<div>No suggestions</div>";
+        }
+    };
+    
+    ws.onerror = function(error) {
+        console.log("WebSocket error:", error);
+    };
+    
+    ws.onclose = function() {
+        console.log("WebSocket closed, reconnecting...");
+        setTimeout(connectWebSocket, 1000);
+    };
+}
+
+// Start connection when page loads
+connectWebSocket();
+
+function liveSuggest() {
+    const text = document.getElementById("liveInput").value;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(text);
+    }
+}
+</script>
+    <script src="script.js"></script>
+</body>
+</html>
